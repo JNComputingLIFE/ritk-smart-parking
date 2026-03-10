@@ -64,20 +64,52 @@ See if there are errors. If so, build whole solution with Jetbrains Rider's tool
 ## Project Structure
 
 ```
-ritk-smart-parking/
-├── SmartParking.API/          # Controllers, Views, entry point
-├── SmartParking.Core/         # Domain models, interfaces
-├── SmartParking.Infrastructure/  # EF Core, repositories, migrations
-├── SmartParking.Tests/        # NUnit
-├── frontend/                  # Vue.js and ui libraries
-│   └── src/
-│       ├── modules/           # Feature modules (user, admin, etc.)
-│       ├── components/
-│       ├── router/
-├── docker-compose.yml
-├── SmartParking.sln
-└── README.md
+SmartParking.API/
+├── Controllers/        # API endpoints
+├── DTOs/               # DTOs (data transfer objects)
+├── Program.cs
+├── appsettings.json
+└── Properties/
+
+SmartParking.Core/
+├── Models/             # Domain models
+├── Services/           # Business logic (domain services)
+├── RequestValidators/         # Optional: business rule validators
+└── SmartParking.Core.csproj
+
+SmartParking.Infrastructure/
+├── Repositories/       # Data access implementations
+├── EF/                 # DbContext, migrations
+└── SmartParking.Infrastructure.csproj
+
+SmartParking.Tests/
+├── CoreTests/
+├── InfrastructureTests/
+├── APITests/
+└── SmartParking.Tests.csproj
 ```
+---
+## Architecture
+
+```
+Frontend (Vue.js SPA)
+        │
+        ▼
+API Layer (Controllers & DTOs)
+        │
+        ▼
+Core Layer (Domain Models & Services)
+        │
+        ▼
+Infrastructure Layer (Repositories, DB)
+
+```
+
+- Frontend and API are needed to launch app: so frontend never calls Core and Infra (business logic).
+- API calls Core services and maps DTOs
+- Core calls Infrastructure repositories and db, has domain model
+- Tests depend on layers to ensure expected functionality
+---
 
 ---
 
