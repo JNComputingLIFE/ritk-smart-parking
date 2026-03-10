@@ -3,6 +3,8 @@
 ##
 ## Get latest from https://github.com/github/gitignore/blob/main/VisualStudio.gitignore
 
+#static client libraries
+SmartParking.API/wwwroot/lib/
 # Vue / Node
 frontend/.env.local
 frontend/node_modules/
