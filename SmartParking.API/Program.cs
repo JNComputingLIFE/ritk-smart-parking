@@ -1,29 +1,40 @@
+using Microsoft.AspNetCore.Builder;
+using Microsoft.Extensions.DependencyInjection;
+
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
-builder.Services.AddControllersWithViews();
+// API & Controllers
+builder.Services.AddControllers()
+    .AddNewtonsoftJson(); // for proper JSON serialization
+
+// Add OpenAPI/Swagger via NSwag
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddOpenApiDocument(config =>
+{
+    config.Title = "SmartParking API";
+});
+
+/* CORS configuration for Vue dev server */
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("VueDevPolicy", policy =>
+    {
+        policy.WithOrigins("http://localhost:5173")
+            .AllowAnyHeader()
+            .AllowAnyMethod();
+    });
+});
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
-if (!app.Environment.IsDevelopment())
-{
-    app.UseExceptionHandler("/Home/Error");
-    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
-    app.UseHsts();
-}
-
-app.UseHttpsRedirection();
+// Middleware
 app.UseRouting();
 
-app.UseAuthorization();
+/* Enable CORS */
+app.UseCors("VueDevPolicy");
 
-app.MapStaticAssets();
+app.UseOpenApi();      // serve OpenAPI spec
 
-app.MapControllerRoute(
-        name: "default",
-        pattern: "{controller=Home}/{action=Index}/{id?}")
-    .WithStaticAssets();
-
+app.MapControllers();
 
 app.Run();
