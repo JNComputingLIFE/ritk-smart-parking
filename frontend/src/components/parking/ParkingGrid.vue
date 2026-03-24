@@ -1,156 +1,74 @@
 <template>
-  <div class="d-flex justify-center ga-4 parking-layout-container">
-    <div class="uni-boundary d-flex flex-column align-center py-4">
-      <div v-for="n in 30" :key="`window-${n}`" class="window-dot mb-4"></div>
+  <div class="d-flex justify-center ga-4 parking-grid-layout">
+    <div class="building-side">
+      <div v-for="n in 20" :key="n" class="window-dot"></div>
     </div>
 
-    <div class="parking-lane">
-      <div class="text-overline font-weight-black">ENTRY</div>
-      <v-icon icon="mdi-arrow-down" color="orange-darken-2" class="mb-2" />
+    <div v-for="lane in [leftLane, rightLane]" :key="lane.id" class="lane">
+      <ParkingGate type="ENTRY" direction="down" />
 
-      <div v-for="spot in leftSpots" :key="spot.id" class="spot-wrapper">
-        <div
-            :class="['parking-spot', spot.status?.toLowerCase() === 'available' ? 'is-free' : 'is-occupied']"
-            @click="$emit('spot-click', spot)"
-        >
-          {{ spot.name }}
-        </div>
-        <v-icon
-            v-if="[2, 9, 12, 13, 15].includes(spot.id)"
-            icon="mdi-tree-outline"
-            color="green-darken-2"
-            class="my-1"
-        />
+      <div v-for="(item, idx) in lane.items" :key="idx">
+        <ParkingTree v-if="item.name === 'TREE'" />
+        <ParkingSpaceCard v-else :spot="item" />
       </div>
 
-      <v-icon icon="mdi-arrow-down" color="orange-darken-2" class="mt-2" />
-      <div class="text-overline font-weight-black">EXIT</div>
+      <ParkingGate type="EXIT" direction="up" />
     </div>
 
-    <div class="parking-lane">
-      <div class="text-overline font-weight-black">ENTRY</div>
-      <v-icon icon="mdi-arrow-down" color="orange-darken-2" class="mb-2" />
-
-      <div v-for="spot in rightSpots" :key="spot.id" class="spot-wrapper">
-        <div
-            :class="['parking-spot', spot.status?.toLowerCase() === 'available' ? 'is-free' : 'is-occupied']"
-            @click="$emit('spot-click', spot)"
-        >
-          {{ spot.name }}
-        </div>
-        <v-icon
-            v-if="[28, 32, 37, 41, 43, 46].includes(spot.id)"
-            icon="mdi-tree-outline"
-            color="green-darken-2"
-            class="my-1"
-        />
-      </div>
-
-      <v-icon icon="mdi-arrow-down" color="orange-darken-2" class="mt-2" />
-      <div class="text-overline font-weight-black">EXIT</div>
-    </div>
-
-    <div class="street-indicator d-flex flex-column align-center">
-      <div v-for="n in 60" :key="`dash-${n}`" class="road-dash mb-2"></div>
+    <div class="road-side">
+      <div v-for="n in 40" :key="n" class="road-dash"></div>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed } from 'vue';
+import ParkingSpaceCard from './ParkingSpaceCard.vue';
+import ParkingTree from './ParkingTree.vue';
+import ParkingGate from './ParkingGate.vue';
 
-interface Spot {
-  id: number;
-  name: string;
-  status: string;
-}
+const props = defineProps<{ spots: any[] }>();
 
-const props = defineProps<{
-  spots: Spot[]
-}>();
+const leftLane = computed(() => ({
+  id: 'L',
+  items: props.spots.slice(0, props.spots.findIndex(s => s.id === 26))
+}));
 
-defineEmits(['spot-click']);
-
-const leftSpots = computed(() =>
-    props.spots.filter(s => s.id <= 25).sort((a, b) => a.id - b.id)
-);
-const rightSpots = computed(() =>
-    props.spots.filter(s => s.id > 25).sort((a, b) => a.id - b.id)
-);
+const rightLane = computed(() => ({
+  id: 'R',
+  items: props.spots.slice(props.spots.findIndex(s => s.id === 26))
+}));
 </script>
 
 <style scoped>
-.parking-layout-container {
-  min-height: 1000px;
-  padding-bottom: 50px;
-  background-color: white;
+.lane {
+  width: 145px; /* Increased width for the chunky buttons */
+  display: flex;
+  flex-direction: column;
 }
 
-/* University Building Side */
-.uni-boundary {
+.building-side {
   width: 35px;
-  background-color: #FFE0B2;
+  background-color: #FFCC80;
   border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20px 0;
 }
+
 .window-dot {
   width: 12px;
   height: 12px;
-  background-color: rgba(255, 255, 255, 0.7);
+  background: white;
+  opacity: 0.5;
   border-radius: 2px;
+  margin-bottom: 25px;
 }
 
-/* Road Indicator Side */
-.street-indicator {
+.road-side {
   width: 35px;
   background-color: #F5F5F5;
-  border-left: 1px solid #E0E0E0;
-}
-.road-dash {
-  width: 2px;
-  height: 20px;
-  background-color: #BDBDBD;
-}
-
-/* Lane & Spot Styling */
-.parking-lane {
-  width: 120px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-.spot-wrapper {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  width: 100%;
-}
-
-.parking-spot {
-  width: 90%;
-  height: 50px;
-  border: 2px solid #000;
-  border-radius: 8px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 900;
-  font-size: 1.1rem;
-  margin: 2px 0;
-  cursor: pointer;
-  transition: transform 0.1s ease;
-}
-
-.parking-spot:active {
-  transform: scale(0.95);
-}
-
-.is-free {
-  background-color: #66BB6A;
-  color: white;
-}
-
-.is-occupied {
-  background-color: #EF5350;
-  color: white;
+  border-left: 2px dashed #E0E0E0;
 }
 </style>
