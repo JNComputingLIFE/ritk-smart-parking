@@ -1,35 +1,46 @@
 <script setup lang="ts">
 import { ref, onMounted, computed } from 'vue';
-import { ApiClient } from './api/generated';
+import { ApiClient } from './api/generated'; // Use your generated types
 import ParkingGrid from './components/parking/ParkingGrid.vue';
 import axios from 'axios';
 
-// Instantiate the NSwag generated client
 const api = new ApiClient(
     import.meta.env.VITE_API_BASE_URL || 'http://localhost:5102',
     axios
 );
 
-const spots = ref<any[]>([]);
+//  use the inferred type from your API!!
+// If your generated file has a 'ParkingSpotDto', use that. 
+// Otherwise, we'll let the ref hold the result of the parse.
+const parks = ref<any[]>([]);
 
-const fetchParking = async () => {
+onMounted(async () => {
   try {
-    // NSwag handles the JSON transformation automatically
     const response = await api.getAllParkingSpots();
-    spots.value = response;
-  } catch (err) {
-    console.error("Failed to fetch spots", err);
+
+    // Your established pattern for handling FileResponse
+    const blob = await response.data.arrayBuffer().then(
+        buf => new Blob([buf], { type: response.data.type })
+    );
+
+    const text = await blob.text();
+    parks.value = JSON.parse(text);
+  } catch (error) {
+    console.error("API Error:", error);
   }
-};
+});
 
-onMounted(fetchParking);
+// Safeguard against null/undefined during the async fetch
+const freeCount = computed(() =>
+    Array.isArray(parks.value) ? parks.value.filter(s => s.status === 'Available').length : 0
+);
 
-const freeCount = computed(() => spots.value.filter(s => s.status === 'Available').length);
-const occupiedCount = computed(() => spots.value.filter(s => s.status === 'Occupied').length);
+const occupiedCount = computed(() =>
+    Array.isArray(parks.value) ? parks.value.filter(s => s.status === 'Occupied').length : 0
+);
 
 function handleSpaceClick(spot: any) {
-  console.log('Booking spot:', spot.name);
-  // Add booking dialog logic here
+  console.log('Action on:', spot);
 }
 </script>
 
@@ -53,7 +64,7 @@ function handleSpaceClick(spot: any) {
           </v-col>
         </v-row>
 
-        <ParkingGrid :spots="spots" @spot-click="handleSpaceClick" />
+        <ParkingGrid :spots="parks" @spot-click="handleSpaceClick" />
       </v-container>
     </v-main>
   </v-app>
