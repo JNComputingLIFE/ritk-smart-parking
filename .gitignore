@@ -3,6 +3,8 @@
 ##
 ## Get latest from https://github.com/github/gitignore/blob/main/VisualStudio.gitignore
 
+#generated nswag specs (regenerate with dotnet tool restore)
+frontend/src/api/generated.ts
 #static client libraries
 SmartParking.API/wwwroot/lib/
 # Vue / Node
