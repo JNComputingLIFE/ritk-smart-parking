@@ -1,0 +1,19 @@
+{
+  "scripts": {
+    "setup:backend": "dotnet tool restore && dotnet build",
+    "setup:frontend": "npm install --prefix frontend && npm audit fix --prefix frontend",
+
+    "dev:backend": "dotnet run --project ./SmartParking.API",
+    "dev:frontend": "npm run dev --prefix frontend",
+
+    "wait:swagger": "wait-on http://localhost:5102/swagger",
+
+    "gen-watch": "npm run wait:swagger && npm run gen-watch:internal",
+
+    "gen-watch:internal": "npm run gen-watch --prefix frontend",
+
+    "dev": "concurrently -k -n backend,frontend,gen-watch \"npm run dev:backend\" \"npm run dev:frontend\" \"npm run gen-watch\"",
+
+    "start": "npm run setup:backend && npm run setup:frontend && npm run dev"
+  }
+}
